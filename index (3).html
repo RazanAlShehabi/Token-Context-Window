@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="موقع تعليمي تفاعلي يشرح Token وContext وContext Window في نماذج الذكاء الاصطناعي.">
+  <meta name="theme-color" content="#090d1b">
+  <title>Token & Context | دليل تفاعلي للذكاء الاصطناعي</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+    :root{
+      --bg:#080c18;--bg2:#0d1325;--panel:#111a30;--panel2:#151f39;--line:rgba(159,180,230,.14);
+      --text:#edf2ff;--muted:#a6b2cc;--soft:#74829f;--blue:#58a6ff;--purple:#a78bfa;
+      --cyan:#5eead4;--pink:#f0abfc;--green:#6ee7b7;--red:#fb7185;--yellow:#fcd34d;
+      --grad:linear-gradient(120deg,#5b8cff,#a78bfa 55%,#5eead4);
+      --shadow:0 18px 55px rgba(0,0,0,.24);--radius:20px;--max:1160px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;scroll-padding-top:92px}
+    body{margin:0;background:radial-gradient(ellipse at 85% 0%,rgba(91,140,255,.13),transparent 32%),radial-gradient(ellipse at 8% 28%,rgba(167,139,250,.10),transparent 28%),var(--bg);color:var(--text);font-family:"Cairo",Tahoma,Arial,sans-serif;line-height:1.85}
+    a{color:inherit;text-decoration:none}
+    button,input,textarea{font:inherit}
+    button{cursor:pointer}
+    .container{width:min(var(--max),calc(100% - 40px));margin-inline:auto}
+    .topbar{position:sticky;top:0;z-index:50;background:rgba(8,12,24,.82);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+    .nav{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .brand{display:flex;align-items:center;gap:11px;font-weight:800;white-space:nowrap}
+    .brand-mark{width:40px;height:40px;border-radius:13px;background:var(--grad);display:grid;place-items:center;color:#07101e;font-family:"IBM Plex Mono",monospace;font-weight:700;box-shadow:0 7px 25px rgba(91,140,255,.22)}
+    .brand small{display:block;color:var(--muted);font-size:10px;font-weight:500;line-height:1.3}
+    .nav-links{display:flex;align-items:center;gap:17px;color:var(--muted);font-size:13px}
+    .nav-links a{transition:.2s}
+    .nav-links a:hover,.nav-links a.active{color:var(--text)}
+    .nav-actions{display:flex;align-items:center;gap:8px}
+    .icon-btn,.menu-btn{border:1px solid var(--line);background:var(--panel);color:var(--text);width:40px;height:40px;border-radius:12px}
+    .menu-btn{display:none}
+    .hero{padding:92px 0 70px;position:relative;overflow:hidden}
+    .hero-grid{display:grid;grid-template-columns:1.12fr .88fr;align-items:center;gap:50px}
+    .eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid rgba(94,234,212,.22);background:rgba(94,234,212,.07);border-radius:999px;color:var(--cyan);font-size:12px}
+    .pulse{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 0 5px rgba(94,234,212,.1)}
+    h1{font-size:clamp(38px,6vw,66px);line-height:1.2;margin:22px 0 18px;letter-spacing:-1.5px}
+    .gradient-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .hero p{color:var(--muted);font-size:17px;max-width:650px;margin:0 0 28px}
+    .hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+    .btn{border:1px solid transparent;border-radius:13px;padding:11px 20px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.2s}
+    .btn-primary{background:var(--grad);color:#07101e;box-shadow:0 10px 30px rgba(91,140,255,.2)}
+    .btn-primary:hover{transform:translateY(-2px);filter:brightness(1.08)}
+    .btn-secondary{background:rgba(255,255,255,.035);border-color:var(--line);color:var(--text)}
+    .btn-secondary:hover{background:rgba(255,255,255,.08)}
+    .hero-visual{min-height:350px;position:relative;display:grid;place-items:center}
+    .orb{width:240px;height:240px;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(94,234,212,.75),rgba(91,140,255,.48) 35%,rgba(167,139,250,.2) 62%,transparent 72%);filter:blur(2px);box-shadow:0 0 100px rgba(91,140,255,.2);animation:float 7s ease-in-out infinite}
+    .orbit{position:absolute;width:340px;height:170px;border:1px solid rgba(167,139,250,.38);border-radius:50%;transform:rotate(-25deg)}
+    .orbit.two{width:390px;height:210px;transform:rotate(38deg);border-color:rgba(94,234,212,.25)}
+    .float-card{position:absolute;background:rgba(17,26,48,.9);border:1px solid var(--line);border-radius:15px;padding:12px 16px;box-shadow:var(--shadow);font-family:"IBM Plex Mono",monospace;font-size:13px;direction:ltr}
+    .fc1{top:42px;right:0}.fc2{bottom:40px;left:0}.fc3{bottom:5px;right:28%}
+    .token-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--cyan);margin-right:7px}
+    @keyframes float{50%{transform:translateY(-13px) scale(1.03)}}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:30px}
+    .stat{padding:16px;border:1px solid var(--line);background:rgba(17,26,48,.55);border-radius:15px}
+    .stat strong{display:block;font-size:20px;color:var(--text)}.stat span{font-size:12px;color:var(--muted)}
+    section{padding:76px 0;border-top:1px solid rgba(159,180,230,.07)}
+    .section-head{max-width:760px;margin-bottom:32px}
+    .kicker{font-family:"IBM Plex Mono",monospace;color:var(--cyan);font-size:12px;letter-spacing:1px;text-transform:uppercase;direction:ltr;display:inline-block}
+    h2{font-size:clamp(27px,4vw,38px);line-height:1.35;margin:8px 0 12px}
+    .section-head p{color:var(--muted);margin:0}
+    .grid{display:grid;gap:18px}
+    .grid-3{grid-template-columns:repeat(3,1fr)}
+    .grid-2{grid-template-columns:repeat(2,1fr)}
+    .card{background:linear-gradient(145deg,rgba(21,31,57,.88),rgba(13,19,37,.92));border:1px solid var(--line);border-radius:var(--radius);padding:23px;box-shadow:var(--shadow)}
+    .card h3{margin:8px 0 7px;font-size:19px}
+    .card p{color:var(--muted);margin:0}
+    .card-icon{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(91,140,255,.12);color:var(--blue);font-size:21px}
+    .term{font-family:"IBM Plex Mono",monospace;direction:ltr;display:inline-block;color:var(--cyan);font-size:13px}
+    .example{margin-top:14px;padding:13px 15px;background:rgba(8,12,24,.65);border:1px solid var(--line);border-radius:13px;color:var(--muted);font-size:13px}
+    .example strong{color:var(--text)}
+    .compare{overflow-x:auto;border:1px solid var(--line);border-radius:16px}
+    table{width:100%;border-collapse:collapse;min-width:620px;background:rgba(17,26,48,.58)}
+    th,td{text-align:right;padding:15px 17px;border-bottom:1px solid var(--line);vertical-align:top}
+    th{background:rgba(91,140,255,.1);color:var(--text);font-size:13px}
+    td{color:var(--muted);font-size:14px}
+    tr:last-child td{border-bottom:0}
+    td:first-child{color:var(--cyan);font-weight:700;direction:ltr;text-align:right;white-space:nowrap}
+    .note{padding:14px 17px;border-right:3px solid var(--purple);background:rgba(167,139,250,.08);border-radius:10px;color:var(--muted);font-size:13px;margin-top:18px}
+    .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;counter-reset:step}
+    .step{position:relative;padding:18px 14px;background:var(--panel);border:1px solid var(--line);border-radius:15px;min-height:145px}
+    .step:before{counter-increment:step;content:counter(step,decimal-leading-zero);font-family:"IBM Plex Mono";color:var(--purple);font-size:12px}
+    .step strong{display:block;margin:9px 0 5px}.step span{font-size:12px;color:var(--muted)}
+    .step:not(:last-child):after{content:"←";position:absolute;left:-12px;top:45%;color:var(--cyan);z-index:2;font-size:20px}
+    .tool-card{background:linear-gradient(145deg,rgba(21,31,57,.96),rgba(11,17,33,.96));border:1px solid rgba(91,140,255,.2);border-radius:20px;padding:23px}
+    .tool-card h3{margin:0 0 5px}.tool-card>p{color:var(--muted);font-size:13px;margin:0 0 17px}
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+    input,textarea{width:100%;background:#080e1d;border:1px solid var(--line);border-radius:11px;color:var(--text);padding:11px 13px;outline:none}
+    input:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(88,166,255,.1)}
+    textarea{min-height:100px;resize:vertical}
+    .field{margin-bottom:13px}
+    .form-row{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    .output{margin-top:16px;padding:15px;background:rgba(8,12,24,.72);border:1px solid var(--line);border-radius:13px;min-height:62px}
+    .token-pills{display:flex;flex-wrap:wrap;gap:7px;direction:ltr;justify-content:flex-end}
+    .token-pill{padding:6px 10px;border-radius:8px;background:rgba(91,140,255,.15);border:1px solid rgba(91,140,255,.3);color:#cfe2ff;font-family:"IBM Plex Mono",monospace;font-size:12px}
+    .token-pill:nth-child(3n+2){background:rgba(167,139,250,.14);border-color:rgba(167,139,250,.28);color:#e1d6ff}
+    .token-pill:nth-child(3n){background:rgba(94,234,212,.1);border-color:rgba(94,234,212,.25);color:#b8fff1}
+    .muted{color:var(--muted);font-size:13px}
+    .progress{height:12px;border-radius:99px;background:#080e1d;overflow:hidden;margin:12px 0}
+    .progress>span{display:block;height:100%;width:0;background:var(--grad);border-radius:99px;transition:width .35s}
+    .result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+    .result-box{padding:12px;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:12px;text-align:center}
+    .result-box strong{display:block;font-size:20px}.result-box small{color:var(--muted);font-size:11px}
+    .status{margin-top:12px;padding:10px 12px;border-radius:10px;font-size:13px;background:rgba(94,234,212,.08);color:var(--cyan)}
+    .status.warn{background:rgba(251,113,133,.1);color:var(--red)}
+    .chat{display:flex;flex-direction:column;gap:10px}
+    .bubble{max-width:88%;padding:11px 14px;border-radius:14px;font-size:13px}
+    .bubble.user{align-self:flex-start;background:rgba(91,140,255,.16);border:1px solid rgba(91,140,255,.2)}
+    .bubble.ai{align-self:flex-end;background:rgba(94,234,212,.09);border:1px solid rgba(94,234,212,.18)}
+    .bubble small{display:block;color:var(--soft);font-size:10px;margin-bottom:3px}
+    .model-row{display:flex;align-items:center;gap:15px}
+    .model-logo{width:45px;height:45px;border-radius:13px;display:grid;place-items:center;background:rgba(167,139,250,.12);color:var(--purple);font-weight:800}
+    .model-row p{margin:2px 0 0;color:var(--muted);font-size:13px}
+    .tag{display:inline-block;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted);font-size:11px;margin:3px}
+    .accordion{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:rgba(17,26,48,.55)}
+    .acc-item+.acc-item{border-top:1px solid var(--line)}
+    .acc-btn{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:right;background:transparent;color:var(--text);border:0;padding:15px 17px;font-weight:700}
+    .acc-content{display:none;padding:0 17px 16px;color:var(--muted);font-size:13px}
+    .acc-item.open .acc-content{display:block}
+    .quiz-box{max-width:780px;margin:auto}
+    .quiz-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-bottom:12px}
+    .quiz-question{font-size:20px;font-weight:700;margin:12px 0 18px}
+    .option{width:100%;text-align:right;padding:12px 15px;margin:6px 0;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025);color:var(--text)}
+    .option:hover:not(:disabled){border-color:var(--blue);background:rgba(91,140,255,.08)}
+    .option.correct{border-color:var(--green);background:rgba(110,231,183,.1)}
+    .option.wrong{border-color:var(--red);background:rgba(251,113,133,.1)}
+    .quiz-feedback{min-height:30px;color:var(--muted);font-size:13px;margin:10px 0}
+    .source-list{display:grid;gap:12px}
+    .source{display:flex;justify-content:space-between;gap:15px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.025)}
+    .source span{color:var(--muted);font-size:12px}
+    .source a{color:var(--cyan);font-size:13px;white-space:nowrap}
+    footer{padding:30px 0;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+    .footer-inner{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+    .back-top{position:fixed;bottom:22px;left:22px;width:44px;height:44px;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:14px;display:none;z-index:30;box-shadow:var(--shadow)}
+    .back-top.show{display:block}
+    .reveal{opacity:0;transform:translateY(16px);transition:.55s}
+    .reveal.visible{opacity:1;transform:none}
+    .ltr{direction:ltr;text-align:left;font-family:"IBM Plex Mono",monospace}
+    @media(max-width:980px){.nav-links{gap:10px;font-size:11px}.hero-grid{gap:20px}.steps{grid-template-columns:repeat(3,1fr)}.step:nth-child(3):after{display:none}}
+    @media(max-width:760px){
+      .container{width:min(100% - 28px,var(--max))}.nav{min-height:66px}.menu-btn{display:block}.nav-links{display:none;position:absolute;top:66px;right:14px;left:14px;padding:14px;background:rgba(13,19,37,.98);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow);flex-direction:column;align-items:stretch;gap:0}.nav-links.open{display:flex}.nav-links a{padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.04)}.nav-links a:last-child{border:0}
+      .hero{padding:60px 0 45px}.hero-grid{grid-template-columns:1fr}.hero-visual{min-height:260px;grid-row:1}.orb{width:175px;height:175px}.orbit{width:260px;height:130px}.orbit.two{width:290px;height:155px}.fc1{top:15px}.fc2{bottom:15px}.fc3{bottom:0}
+      .stats{gap:8px}.stat{padding:11px}.stat strong{font-size:16px}.stat span{font-size:10px}
+      section{padding:55px 0}.grid-3,.grid-2{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.step:after{display:none!important}.form-row{grid-template-columns:1fr}.result-grid{grid-template-columns:1fr 1fr 1fr}.card,.tool-card{padding:18px}
+    }
+    @media(max-width:420px){.steps{grid-template-columns:1fr}.hero-actions .btn{width:100%}.stats{grid-template-columns:1fr}.result-box strong{font-size:17px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+  </style>
+</head>
+<body>
+<header class="topbar">
+  <div class="container nav">
+    <a class="brand" href="#home" aria-label="العودة إلى الرئيسية">
+      <span class="brand-mark">T/C</span>
+      <span>Token & Context<small>دليل تفاعلي في الذكاء الاصطناعي</small></span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="القائمة الرئيسية">
+      <a href="#definitions">التعريفات</a><a href="#importance">الأهمية</a><a href="#workflow">آلية العمل</a>
+      <a href="#models">الاستخدامات</a><a href="#lab">المختبر التفاعلي</a><a href="#terms">المصطلحات</a>
+      <a href="#quiz">اختبر نفسك</a><a href="#sources">المصادر</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeBtn" title="تبديل التباين" aria-label="تبديل التباين">◐</button>
+      <button class="menu-btn" id="menuBtn" aria-label="فتح القائمة" aria-expanded="false">☰</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="home" style="border:0">
+    <div class="container hero-grid">
+      <div>
+        <span class="eyebrow"><i class="pulse"></i> أساسيات فهم نماذج اللغة</span>
+        <h1>كيف يفهم الذكاء الاصطناعي <span class="gradient-text">النص والسياق؟</span></h1>
+        <p>رحلة مبسطة لفهم Token وContext وContext Window: كيف تُقسّم النصوص إلى وحدات قابلة للمعالجة، وكيف يستخدم النموذج المعلومات المحيطة بالسؤال ليبني إجابته.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#definitions">ابدأ التعلم <span>←</span></a>
+          <a class="btn btn-secondary" href="#lab">جرّب الأدوات التفاعلية</a>
+        </div>
+        <div class="stats">
+          <div class="stat"><strong>Token</strong><span>وحدة معالجة النص</span></div>
+          <div class="stat"><strong>Context</strong><span>المعلومات المحيطة بالطلب</span></div>
+          <div class="stat"><strong>Window</strong><span>حدود السياق المتاح</span></div>
+        </div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="orb"></div><div class="orbit"></div><div class="orbit two"></div>
+        <div class="float-card fc1"><span class="token-dot"></span>Token_ID: 1042</div>
+        <div class="float-card fc2">[ Hello ] [ world ] [ ! ]</div>
+        <div class="float-card fc3">Context → Response</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="definitions">
+    <div class="container">
+      <div class="section-head reveal"><span class="kicker">01 / Definitions</span><h2>التعريفات الأساسية</h2><p>لفهم طريقة عمل نماذج اللغة، نبدأ بثلاثة مفاهيم مترابطة، لكن لكل منها معنى ووظيفة مختلفة.</p></div>
+      <div class="grid grid-3">
+        <article class="card reveal"><div class="card-icon">⌘</div><span class="term">TOKEN</span><h3>الرمز</h3><p>وحدة صغيرة من النص يعالجها نموذج الذكاء الاصطناعي. قد تكون كلمة كاملة أو جزءًا من كلمة أو علامة ترقيم.</p><div class="example"><strong>مثال:</strong> قد تُقسّم كلمة طويلة إلى أكثر من Token، بينما قد تمثل كلمة شائعة Token واحدًا.</div></article>
+        <article class="card reveal"><div class="card-icon">◎</div><span class="term">CONTEXT</span><h3>السياق</h3><p>المعلومات المتاحة للنموذج لفهم الطلب، مثل السؤال الحالي والتعليمات والرسائل السابقة ذات الصلة.</p><div class="example"><strong>مثال:</strong> إذا سألنا «ما عاصمة فرنسا؟» ثم «وما عدد سكانها؟»، يساعد السياق على فهم أن المقصود هو باريس.</div></article>
+        <article class="card reveal"><div class="card-icon">▤</div><span class="term">CONTEXT WINDOW</span><h3>نافذة السياق</h3><p>الحد الأقصى لكمية Tokens التي يستطيع النموذج التعامل معها ضمن سياق واحد، وفق تصميم النموذج.</p><div class="example"><strong>مهم:</strong> تشمل عادةً رموز المدخلات والمخرجات، لكن التفاصيل تختلف حسب النموذج.</div></article>
+      </div>
+      <div class="note">الفرق باختصار: Token وحدة من النص، وContext هو المعلومات التي تساعد على فهمه، أما Context Window فهي الحد الذي يحدد كمية الرموز التي يمكن التعامل معها.</div>
+    </div>
+  </section>
+
+  <section id="importance">
+    <div class="container">
+      <div class="section-head reveal"><span class="kicker">02 / Why it matters</span><h2>لماذا نحتاج إلى Token وContext؟</h2><p>النموذج لا يتعامل مع اللغة بالطريقة البشرية نفسها؛ فهو يحتاج إلى تمثيل النص رقميًا وإلى معلومات كافية لفهم المقصود.</p></div>
+      <div class="grid grid-2">
+        <article class="card reveal"><span class="term">WHY TOKEN?</span><h3>لماذا نحتاج إلى Tokens؟</h3><p>تُحوّل النصوص إلى وحدات يمكن ترميزها ومعالجتها رقميًا. كما تساعد طرق التقسيم إلى وحدات أصغر من الكلمات على التعامل مع الكلمات الجديدة والنادرة وأجزاء الكلمات، بدل الاعتماد على قائمة ضخمة من الكلمات الكاملة.</p></article>
+        <article class="card reveal"><span class="term">WHY CONTEXT?</span><h3>لماذا نحتاج إلى Context؟</h3><p>الكلمات وحدها لا تكفي دائمًا لفهم المقصود. يحتاج النموذج إلى التعليمات والمعلومات السابقة ذات الصلة لربط الأسئلة وتفسير الإشارات مثل «هو» و«ذلك» و«كما ذكرنا سابقًا».</p></article>
+      </div>
+      <div class="card reveal" style="margin-top:18px"><h3>لماذا توجد حدود للسياق؟</h3><p>معالجة كميات أكبر من النصوص تتطلب ذاكرة وموارد حسابية ووقتًا أكبر. لذلك تحدد النماذج سعة قصوى للسياق، وقد تتطلب المستندات الطويلة تقسيمًا أو تلخيصًا أو استرجاعًا انتقائيًا للمعلومات.</p></div>
+    </div>
+  </section>
+
+  <section id="workflow">
+    <div class="container">
+      <div class="section-head reveal"><span class="kicker">03 / How it works</span><h2>كيف تتم معالجة النص؟</h2><p>هذا مخطط مبسط يوضح المسار العام من إدخال النص إلى ظهور الإجابة. التفاصيل الداخلية تختلف بين النماذج.</p></div>
+      <div class="steps reveal">
+        <div class="step"><strong>إدخال النص</strong><span>يكتب المستخدم سؤالًا أو يرسل مستندًا.</span></div>
+        <div class="step"><strong>تقسيم النص</strong><span>تجزئة النص إلى Tokens باستخدام Tokenizer.</span></div>
+        <div class="step"><strong>الترميز الرقمي</strong><span>تحويل الوحدات إلى Token IDs وتمثيلات رقمية.</span></div>
+        <div class="step"><strong>معالجة السياق</strong><span>يستخدم النموذج المدخلات والتعليمات والسياق المتاح.</span></div>
+        <div class="step"><strong>توليد الإجابة</strong><span>ينتج النموذج Tokens تتحول إلى نص مقروء.</span></div>
+      </div>
+      <div class="grid grid-2" style="margin-top:18px">
+        <div class="card reveal"><h3>Input Tokens</h3><p>الرموز التي تدخل إلى النموذج، مثل نص السؤال والتعليمات والمعلومات المرفقة.</p></div>
+        <div class="card reveal"><h3>Output Tokens</h3><p>الرموز التي ينتجها النموذج لتكوين الإجابة. وتدخل ضمن حدود الاستخدام والسياق وفق تصميم الخدمة.</p></div>
+      </div>
+      <div class="note">قد تختلف آلية احتساب الرموز وحدود المدخلات والمخرجات بين النماذج والخدمات؛ لذلك يجب الرجوع إلى توثيق النموذج المستخدم.</div>
+    </div>
+  </section>
+
+  <section id="models">
+    <div class="container">
+      <div class="section-head reveal"><span class="kicker">04 / Applications</span><h2>أين نستخدم هذه المفاهيم؟</h2><p>تظهر مفاهيم تقسيم النص وإدارة السياق في عدد كبير من نماذج اللغة، مع اختلافات في التنفيذ والحدود.</p></div>
+      <div class="grid grid-3">
+        <article class="card reveal"><div class="model-row"><div class="model-logo">AI</div><div><h3>ChatGPT</h3><span class="tag">OpenAI</span></div></div><p>يعالج نصوص المستخدم عبر وحدات Tokens، ويستفيد من سياق المحادثة والتعليمات المتاحة لصياغة الرد.</p></article>
+        <article class="card reveal"><div class="model-row"><div class="model-logo">G</div><div><h3>Google Gemini</h3><span class="tag">Google</span></div></div><p>يتعامل مع الطلبات والسياق، وقد يدعم أنواعًا متعددة من المدخلات بحسب النموذج والإصدار.</p></article>
+        <article class="card reveal"><div class="model-row"><div class="model-logo">C</div><div><h3>Claude</h3><span class="tag">Anthropic</span></div></div><p>يعتمد على معالجة المدخلات ضمن سياق متاح، وتختلف قدراته وحدوده باختلاف النموذج والخطة.</p></article>
+      </div>
+      <div class="note">لا يعني التشابه في المفاهيم أن النماذج تستخدم Tokenizer واحدًا أو تمتلك نافذة سياق متساوية؛ تختلف التفاصيل باختلاف النموذج والإصدار.</div>
+    </div>
+  </section>
+
+  <section id="lab">
+    <div class="container">
+      <div class="section-head reveal"><span class="kicker">05 / Interactive Lab</span><h2>المختبر التفاعلي</h2><p>جرّب أمثلة مبسطة بنفسك. الأدوات التالية تعليمية وتوضيحية، وليست بديلًا عن أدوات القياس الرسمية الخاصة بكل نموذج.</p></div>
+      <div class="grid grid-2">
+        <div class="tool-card reveal">
+          <h3>① محاكي تقسيم النص</h3><p>اكتب جملة، ثم شاهد تقسيمًا تقريبيًا لها إلى أجزاء مرئية.</p>
+          <div class="field"><label for="tokenInput">النص المراد تحليله</label><textarea id="tokenInput" placeholder="مثال: الذكاء الاصطناعي يساعدنا على فهم اللغة.">الذكاء الاصطناعي يساعدنا على فهم اللغة.</textarea></div>
+          <button class="btn btn-primary" id="tokenizeBtn">حلّل النص</button>
+          <div class="output"><div id="tokenOutput" class="token-pills"></div><p class="muted" id="tokenCount" style="margin:12px 0 0">ستظهر الوحدات هنا بعد التحليل.</p></div>
+          <p class="muted" style="margin-top:10px">تنبيه: هذا تقسيم تعليمي تقريبي يعتمد على المسافات وعلامات الترقيم، ولا يمثل عدد Tokens الحقيقي لدى ChatGPT أو غيره.</p>
+        </div>
+        <div class="tool-card reveal">
+          <h3>② حاسبة Context Window</h3><p>احسب مجموع الرموز المستخدمة والمساحة المتبقية من نافذة افتراضية.</p>
+          <div class="form-row">
+            <div class="field"><label for="capacity">سعة النافذة</label><input id="capacity" type="number" min="1" value="10000"></div>
+            <div class="field"><label for="inputTokens">Input Tokens</label><input id="inputTokens" type="number" min="0" value="6500"></div>
+          </div>
+          <div class="field"><label for="outputTokens">Output Tokens</label><input id="outputTokens" type="number" min="0" value="1500"></div>
+          <button class="btn btn-primary" id="calculateBtn">احسب الاستخدام</button>
+          <div class="progress"><span id="usageBar"></span></div>
+          <div class="result-grid">
+            <div class="result-box"><strong id="totalUsed">8,000</strong><small>إجمالي الاستخدام</small></div>
+            <div class="result-box"><strong id="remaining">2,000</strong><small>المتبقي</small></div>
+            <div class="result-box"><strong id="usagePercent">80%</strong><small>نسبة الاستخدام</small></div>
+          </div>
+          <div class="status" id="calcStatus" role="status">الاستخدام ضمن السعة الافتراضية.</div>
+          <p class="muted" style="margin-top:10px">مثال حسابي افتراضي للتوضيح، وليس قياسًا مباشرًا لأي نموذج بعينه.</p>
+        </div>
+        <div class="tool-card reveal" style="grid-column:1/-1">
+          <h3>③ محاكاة أثر السياق في فهم السؤال</h3><p>قارن بين وجود الرسائل السابقة وغيابها.</p>
+          <div class="grid grid-2">
+            <div class="card" style="padding:16px">
+              <h3 style="font-size:15px">مع توفر السياق</h3>
+              <div class="chat">
+                <div class="bubble user"><small>المستخدم</small>ما عاصمة فرنسا؟</div>
+                <div class="bubble ai"><small>المساعد</small>عاصمة فرنسا هي باريس.</div>
+                <div class="bubble user"><small>المستخدم</small>وما عدد سكانها؟</div>
+                <div class="bubble ai"><small>المساعد</small>أفهم أن المقصود هو باريس. يعتمد عدد السكان على ما إذا كنا نقصد المدينة أو المنطقة الحضرية.</div>
+              </div>
+              <div class="status">السياق يوضح مرجع الضمير «ها».</div>
+            </div>
+            <div class="card" style="padding:16px">
+              <h3 style="font-size:15px">من دون السياق السابق</h3>
+              <div class="chat">
+                <div class="bubble user"><small>المستخدم</small>وما عدد سكانها؟</div>
+                <div class="bubble ai"><small>المساعد</small>ما المكان الذي تقصد عدد سكانه؟</div>
+              </div>
+              <div class="status warn">المعلومة المرجعية غير متاحة في الطلب الحالي.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="terms">
+    <div class="container">
+      <div class="section-head reveal"><span class="kicker">06 / Related concepts</span><h2>تقنيات ومصطلحات مرتبطة</h2><p>ابحث عن المصطلح أو راجع الجدول للتعرف على أدوات وطرق تُستخدم في تقسيم النصوص وإدارة المعلومات.</p></div>
+      <div class="field reveal"><label for="glossarySearch">ابحث في المصطلحات</label><input id="glossarySearch" type="search" placeholder="اكتب مثلًا: RAG أو Embedding أو Tokenization"></div>
+      <div class="compare reveal">
+        <table>
+          <thead><tr><th>المصطلح</th><th>المعنى والوظيفة</th></tr></thead>
+          <tbody id="glossaryRows">
+            <tr data-search="bpe byte pair encoding"><td>BPE</td><td>طريقة لتقسيم النصوص إلى وحدات أصغر، وتُستخدم في بناء بعض أنظمة Tokenization.</td></tr>
+            <tr data-search="sentencepiece"><td>SentencePiece</td><td>أداة لإنشاء أنظمة تقسيم النصوص إلى Tokens، ويمكنها العمل دون الاعتماد على تقسيم الكلمات بالمسافات وحدها.</td></tr>
+            <tr data-search="context management إدارة السياق"><td>Context Management</td><td>تنظيم المعلومات التي يحصل عليها النموذج واختيار المعلومات المهمة وإدارة طول السياق.</td></tr>
+            <tr data-search="rag retrieval augmented generation"><td>RAG</td><td>التوليد المعزز بالاسترجاع: استرجاع معلومات ذات صلة من مصادر خارجية وتقديمها للنموذج للمساعدة في الإجابة.</td></tr>
+            <tr data-search="embedding التمثيل الرقمي"><td>Embedding</td><td>تمثيل النص أو عناصره في صورة متجهات رقمية تُستخدم في مهام مثل البحث الدلالي ومقارنة التشابه.</td></tr>
+            <tr data-search="token id"><td>Token ID</td><td>معرّف رقمي يقابل Token ضمن قاموس نظام الترميز الخاص بالنموذج.</td></tr>
+            <tr data-search="tokenization"><td>Tokenization</td><td>عملية تقسيم النص إلى Tokens قبل إدخاله إلى النموذج.</td></tr>
+            <tr data-search="api"><td>API</td><td>واجهة برمجية تتيح للتطبيقات إرسال الطلبات إلى نموذج ذكاء اصطناعي واستقبال النتائج.</td></tr>
+            <tr data-search="input tokens"><td>Input Tokens</td><td>الرموز التي تُرسل إلى النموذج ضمن الطلب.</td></tr>
+            <tr data-search="output tokens"><td>Output Tokens</td><td>الرموز التي ينتجها النموذج ضمن الإجابة.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note">هذه المصطلحات ليست كلها بدائل مباشرة لـ Token أو Context؛ بعضها طرق تقسيم، وبعضها أدوات أو تقنيات لإدارة المعلومات واسترجاعها وتمثيلها.</div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <div class="container">
+      <div class="section-head reveal"><span class="kicker">07 / Access & Cost</span><h2>الاستخدام المجاني والمدفوع</h2><p>تختلف طريقة الوصول والتكلفة بحسب الأداة والنموذج وطريقة الاستخدام.</p></div>
+      <div class="grid grid-3">
+        <article class="card reveal"><span class="term">FREE ACCESS</span><h3>الاستخدام المجاني</h3><p>تتيح خدمات عديدة استخدامًا مجانيًا بحدود قد تشمل عدد الرسائل أو الأدوات أو النماذج المتاحة.</p></article>
+        <article class="card reveal"><span class="term">PAID PLANS</span><h3>الخطط المدفوعة</h3><p>قد توفر حدود استخدام أعلى وإمكانات إضافية، وتختلف تفاصيلها وأسعارها حسب الشركة والخطة والبلد.</p></article>
+        <article class="card reveal"><span class="term">API USAGE</span><h3>استخدام API</h3><p>في كثير من الخدمات تُحسب التكلفة وفق عدد Input Tokens وOutput Tokens، مع اختلاف التسعير من نموذج إلى آخر.</p></article>
+      </div>
+      <div class="note">لا تعتمد على سعر ثابت في هذا الموقع؛ الأسعار والحدود قابلة للتغيير. راجع صفحات التسعير الرسمية وقت الاستخدام، وسجّل تاريخ الاطلاع في البحث.</div>
+    </div>
+  </section>
+
+  <section id="evaluation">
+    <div class="container">
+      <div class="section-head reveal"><span class="kicker">08 / Benefits & Challenges</span><h2>الفوائد والتحديات والرأي الشخصي</h2><p>فهم هذه المفاهيم يساعد على اتخاذ قرارات أفضل عند استخدام النماذج أو بناء تطبيقات تعتمد عليها.</p></div>
+      <div class="grid grid-2">
+        <article class="card reveal"><h3 style="color:var(--green)">الفوائد</h3><ul class="muted"><li>التعامل بصورة أفضل مع النصوص والمستندات الطويلة.</li><li>تقدير استهلاك الرموز والتكلفة عند استخدام API.</li><li>تنظيم المعلومات المهمة داخل المحادثات.</li><li>تصميم تطبيقات ومساعدات ذكية أكثر كفاءة.</li></ul></article>
+        <article class="card reveal"><h3 style="color:var(--red)">التحديات</h3><ul class="muted"><li>وجود حد أقصى لنافذة السياق.</li><li>زيادة التكلفة مع ارتفاع استخدام الرموز في الخدمات المدفوعة.</li><li>احتمال عدم توفر بعض المعلومات القديمة في السياقات الطويلة.</li><li>اختلاف طرق تقسيم النص وحدود النماذج.</li></ul></article>
+      </div>
+      <div class="card reveal" style="margin-top:18px"><span class="term">PERSONAL VIEW</span><h3>الرأي الشخصي</h3><p>أرى أن فهم Token وContext مهم بصورة خاصة للمبرمجين ومطوري تطبيقات الذكاء الاصطناعي؛ لأنه يساعدهم على تقدير التكلفة، وتجنب تجاوز حدود الطلب، وتصميم طريقة أفضل للاحتفاظ بالمعلومات المهمة. أما في الاستخدام اليومي البسيط، فلا يحتاج المستخدم غالبًا إلى متابعة هذه التفاصيل التقنية.</p></div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <div class="container">
+      <div class="section-head reveal"><span class="kicker">09 / Knowledge Check</span><h2>اختبر معلوماتك</h2><p>أجب عن الأسئلة التالية لمعرفة مدى فهمك للمفاهيم الأساسية.</p></div>
+      <div class="card quiz-box reveal">
+        <div id="quizArea">
+          <div class="quiz-top"><span id="questionCount">السؤال 1 من 8</span><span id="scoreLive">النتيجة: 0</span></div>
+          <div class="progress"><span id="quizProgress" style="width:12.5%"></span></div>
+          <div class="quiz-question" id="questionText"></div>
+          <div id="options"></div>
+          <div class="quiz-feedback" id="quizFeedback" role="status"></div>
+          <button class="btn btn-primary" id="nextQuestion" disabled>السؤال التالي</button>
+        </div>
+        <div id="quizResult" hidden style="text-align:center">
+          <div style="font-size:42px">✦</div><h3>اكتمل الاختبار!</h3>
+          <p class="muted" id="finalScore"></p>
+          <button class="btn btn-primary" id="restartQuiz">أعد الاختبار</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sources">
+    <div class="container">
+      <div class="section-head reveal"><span class="kicker">10 / Summary & Sources</span><h2>الخلاصة والمصادر</h2><p>ثلاثة مفاهيم مترابطة تساعدنا على فهم كيفية تعامل نماذج اللغة مع النصوص والمعلومات.</p></div>
+      <div class="card reveal" style="margin-bottom:20px">
+        <h3>الخلاصة</h3>
+        <p>Token يقسّم النص إلى وحدات قابلة للمعالجة، وContext يساعد النموذج على فهم المعلومات وربطها بالسؤال الحالي، بينما تحدد Context Window الحد الأقصى للمعلومات التي يستطيع النموذج التعامل معها. فهم هذه المفاهيم مهم خصوصًا للمبرمجين ومطوري تطبيقات الذكاء الاصطناعي؛ لأنه يساعد على تقدير التكلفة وتجنب تجاوز حدود النموذج وإدارة المعلومات بكفاءة.</p>
+      </div>
+      <div class="source-list reveal">
+        <div class="source"><div><strong>OpenAI Documentation</strong><br><span>التوثيق الرسمي لأدوات ونماذج OpenAI</span></div><a href="https://platform.openai.com/docs" target="_blank" rel="noopener noreferrer">زيارة المصدر ↗</a></div>
+        <div class="source"><div><strong>Google SentencePiece</strong><br><span>المستودع الرسمي لأداة SentencePiece</span></div><a href="https://github.com/google/sentencepiece" target="_blank" rel="noopener noreferrer">زيارة المصدر ↗</a></div>
+        <div class="source"><div><strong>Anthropic Documentation</strong><br><span>التوثيق الرسمي لنماذج Claude</span></div><a href="https://docs.anthropic.com/" target="_blank" rel="noopener noreferrer">زيارة المصدر ↗</a></div>
+      </div>
+      <p class="muted" style="margin-top:15px">ينبغي مراجعة الصفحات الرسمية وتوثيق تاريخ الاطلاع عند استخدام معلومات الأسعار أو حدود النماذج.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container footer-inner">
+    <span>© 2026 — مشروع تعليمي عن Token & Context</span>
+    <span>تم تطويره باستخدام HTML · CSS · JavaScript</span>
+  </div>
+</footer>
+<button class="back-top" id="backTop" aria-label="العودة إلى أعلى الصفحة">↑</button>
+
+<script>
+  // قائمة الهاتف
+  const menuBtn = document.getElementById('menuBtn');
+  const navLinks = document.getElementById('navLinks');
+  menuBtn.addEventListener('click', () => {
+    const opened = navLinks.classList.toggle('open');
+    menuBtn.setAttribute('aria-expanded', String(opened));
+  });
+  navLinks.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+    navLinks.classList.remove('open');
+    menuBtn.setAttribute('aria-expanded','false');
+  }));
+
+  // زر تباين بسيط: يبدل الخلفية إلى درجة أفتح ثم يعيدها
+  const themeBtn = document.getElementById('themeBtn');
+  let lightMode = false;
+  themeBtn.addEventListener('click', () => {
+    lightMode = !lightMode;
+    document.body.style.background = lightMode ? '#101a2c' : '';
+    document.body.style.filter = lightMode ? 'brightness(1.12)' : '';
+    themeBtn.textContent = lightMode ? '◑' : '◐';
+  });
+
+  // إظهار العناصر تدريجيًا عند دخولها الشاشة
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, {threshold:.08});
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // زر العودة للأعلى
+  const backTop = document.getElementById('backTop');
+  window.addEventListener('scroll', () => backTop.classList.toggle('show', window.scrollY > 500));
+  backTop.addEventListener('click', () => window.scrollTo({top:0,behavior:'smooth'}));
+
+  // محاكي تقسيم تعليمي تقريبي، وليس Tokenizer فعليًا
+  const tokenInput = document.getElementById('tokenInput');
+  const tokenOutput = document.getElementById('tokenOutput');
+  const tokenCount = document.getElementById('tokenCount');
+  function splitApprox(text) {
+    return text.trim().match(/[\u0600-\u06FF]+|[A-Za-z0-9]+|[^\s]/g) || [];
+  }
+  function renderTokens() {
+    const parts = splitApprox(tokenInput.value);
+    tokenOutput.innerHTML = '';
+    parts.forEach(part => {
+      const span = document.createElement('span');
+      span.className = 'token-pill';
+      span.textContent = part;
+      tokenOutput.appendChild(span);
+    });
+    tokenCount.textContent = parts.length
+      ? `عدد الوحدات في هذه المحاكاة: ${parts.length} — هذا ليس عدد Tokens الفعلي للنموذج.`
+      : 'أدخل نصًا حتى تظهر الوحدات.';
+  }
+  document.getElementById('tokenizeBtn').addEventListener('click', renderTokens);
+  renderTokens();
+
+  // حاسبة نافذة السياق
+  function numberFrom(id) {
+    const value = Number(document.getElementById(id).value);
+    return Number.isFinite(value) ? Math.max(0, value) : 0;
+  }
+  function calculateContext() {
+    const capacity = numberFrom('capacity');
+    const input = numberFrom('inputTokens');
+    const output = numberFrom('outputTokens');
+    const total = input + output;
+    const remaining = capacity - total;
+    const percent = capacity > 0 ? (total / capacity) * 100 : 0;
+    document.getElementById('totalUsed').textContent = total.toLocaleString('en-US');
+    document.getElementById('remaining').textContent = remaining.toLocaleString('en-US');
+    document.getElementById('usagePercent').textContent = `${percent.toFixed(1)}%`;
+    document.getElementById('usageBar').style.width = `${Math.min(percent,100)}%`;
+    const status = document.getElementById('calcStatus');
+    if (capacity <= 0) {
+      status.textContent = 'أدخل سعة صحيحة أكبر من صفر.';
+      status.classList.add('warn');
+    } else if (remaining < 0) {
+      status.textContent = `تم تجاوز السعة بمقدار ${Math.abs(remaining).toLocaleString('en-US')} Tokens. قلّل المدخلات أو المخرجات أو استخدم تقسيمًا للمحتوى.`;
+      status.classList.add('warn');
+    } else {
+      status.textContent = `الاستخدام ضمن السعة الافتراضية. المتبقي ${remaining.toLocaleString('en-US')} Tokens.`;
+      status.classList.remove('warn');
+    }
+  }
+  document.getElementById('calculateBtn').addEventListener('click', calculateContext);
+  ['capacity','inputTokens','outputTokens'].forEach(id => document.getElementById(id).addEventListener('input', calculateContext));
+  calculateContext();
+
+  // البحث في قاموس المصطلحات
+  document.getElementById('glossarySearch').addEventListener('input', event => {
+    const query = event.target.value.trim().toLowerCase();
+    document.querySelectorAll('#glossaryRows tr').forEach(row => {
+      const haystack = (row.innerText + ' ' + row.dataset.search).toLowerCase();
+      row.style.display = haystack.includes(query) ? '' : 'none';
+    });
+  });
+
+  // اختبار المعرفة
+  const questions = [
+    {q:'ما المقصود بـ Token؟',o:['المعلومات السابقة في المحادثة','وحدة صغيرة من النص يعالجها النموذج','الحد الأقصى لنافذة السياق','قاعدة بيانات خارجية'],a:1,e:'Token هو وحدة نصية قد تكون كلمة أو جزءًا منها أو علامة ترقيم.'},
+    {q:'ما المقصود بـ Context؟',o:['المعلومات المتاحة لفهم الطلب','عدد الكلمات في القاموس','اسم أداة تقسيم النص','نوع من قواعد البيانات'],a:0,e:'Context هو المعلومات المحيطة بالطلب، مثل التعليمات والرسائل السابقة ذات الصلة.'},
+    {q:'ماذا تحدد Context Window؟',o:['سرعة الإنترنت','لغة واجهة الموقع','الحد الأقصى للرموز التي يمكن التعامل معها ضمن السياق','عدد التطبيقات المثبتة'],a:2,e:'تحدد Context Window سعة السياق وفق تصميم النموذج.'},
+    {q:'ما وظيفة Tokenizer؟',o:['حذف المحادثة','تقسيم النص إلى Tokens','تسعير الاشتراك','إنشاء صور'],a:1,e:'Tokenizer هو النظام أو الأداة التي تقسم النص إلى وحدات Tokens.'},
+    {q:'ماذا تعني Input Tokens؟',o:['الرموز التي تدخل إلى النموذج','الرموز التي ينتجها النموذج فقط','الصور الناتجة','الملفات المحذوفة'],a:0,e:'Input Tokens هي الرموز الموجودة في الطلب والمدخلات المرسلة للنموذج.'},
+    {q:'ما وظيفة RAG بصورة عامة؟',o:['تقسيم الكلمة إلى حروف','استرجاع معلومات ذات صلة من مصادر خارجية','تغيير لون الموقع','زيادة حجم الخط'],a:1,e:'RAG يسترجع معلومات مرتبطة من مصادر خارجية لتزويد النموذج بها.'},
+    {q:'هل تستخدم جميع النماذج طريقة تقسيم واحدة؟',o:['نعم دائمًا','لا، قد تختلف طرق التقسيم','تستخدم الحروف فقط','لا تستخدم Tokens'],a:1,e:'تختلف أنظمة Tokenization بين النماذج، لذلك قد يختلف عدد الرموز للنص نفسه.'},
+    {q:'لماذا يهم فهم عدد Tokens عند استخدام API؟',o:['لتغيير لغة البرمجة','لتقدير الاستخدام والتكلفة وتجنب الحدود','لتشغيل الشاشة','لإلغاء الحاجة إلى السياق'],a:1,e:'عدد الرموز المدخلة والناتجة يؤثر في حدود الاستخدام والتكلفة في كثير من الخدمات.'}
+  ];
+  let qIndex = 0, score = 0, answered = false;
+  const questionText = document.getElementById('questionText');
+  const optionsEl = document.getElementById('options');
+  const feedback = document.getElementById('quizFeedback');
+  const nextBtn = document.getElementById('nextQuestion');
+  function showQuestion() {
+    answered = false;
+    const q = questions[qIndex];
+    document.getElementById('questionCount').textContent = `السؤال ${qIndex+1} من ${questions.length}`;
+    document.getElementById('scoreLive').textContent = `النتيجة: ${score}`;
+    document.getElementById('quizProgress').style.width = `${((qIndex+1)/questions.length)*100}%`;
+    questionText.textContent = q.q;
+    optionsEl.innerHTML = '';
+    feedback.textContent = '';
+    nextBtn.disabled = true;
+    q.o.forEach((option,index) => {
+      const button = document.createElement('button');
+      button.className = 'option';
+      button.textContent = `${['أ','ب','ج','د'][index]}. ${option}`;
+      button.addEventListener('click', () => chooseAnswer(index));
+      optionsEl.appendChild(button);
+    });
+    nextBtn.textContent = qIndex === questions.length-1 ? 'عرض النتيجة' : 'السؤال التالي';
+  }
+  function chooseAnswer(index) {
+    if (answered) return;
+    answered = true;
+    const q = questions[qIndex];
+    const buttons = [...optionsEl.querySelectorAll('button')];
+    buttons.forEach((button,i) => {
+      button.disabled = true;
+      if (i === q.a) button.classList.add('correct');
+      if (i === index && index !== q.a) button.classList.add('wrong');
+    });
+    if (index === q.a) {
+      score++;
+      feedback.textContent = `إجابة صحيحة. ${q.e}`;
+    } else {
+      feedback.textContent = `إجابة غير صحيحة. ${q.e}`;
+    }
+    document.getElementById('scoreLive').textContent = `النتيجة: ${score}`;
+    nextBtn.disabled = false;
+  }
+  nextBtn.addEventListener('click', () => {
+    if (!answered) return;
+    if (qIndex < questions.length-1) {
+      qIndex++;
+      showQuestion();
+    } else {
+      document.getElementById('quizArea').hidden = true;
+      document.getElementById('quizResult').hidden = false;
+      document.getElementById('finalScore').textContent = `حصلت على ${score} من ${questions.length} إجابات صحيحة. ${score >= 6 ? 'أحسنت! لديك فهم جيد للمفاهيم الأساسية.' : 'يمكنك مراجعة الأقسام ثم إعادة الاختبار.'}`;
+    }
+  });
+  document.getElementById('restartQuiz').addEventListener('click', () => {
+    qIndex = 0; score = 0;
+    document.getElementById('quizResult').hidden = true;
+    document.getElementById('quizArea').hidden = false;
+    showQuestion();
+  });
+  showQuestion();
+</script>
+</body>
+</html>
